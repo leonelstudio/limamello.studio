@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07120c">
+  <title>Convite Épico — Miguel 10 anos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Montserrat:wght@400;600;700;800&display=swap');
+
+    :root {
+      --lime: #aaff3d;
+      --gold: #ffe88a;
+      --ink: #07120c;
+      --white: #f8fff5;
+      --glass: rgba(8, 24, 12, .72);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--white);
+      font-family: Montserrat, sans-serif;
+      background: var(--ink);
+    }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    #opening {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        linear-gradient(120deg, rgba(3,12,7,.78), rgba(10,35,15,.58)),
+        url('images/images (1).jpg') center 30% / cover;
+      transition: opacity .9s ease, visibility .9s ease, transform 1s ease;
+    }
+    #opening::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 20%, #020805 95%);
+      pointer-events: none;
+    }
+    #opening.opened { opacity: 0; visibility: hidden; transform: scale(1.08); }
+    .cover-card {
+      position: relative;
+      z-index: 2;
+      width: min(560px, 94vw);
+      padding: 42px 24px;
+      border: 1px solid rgba(170,255,61,.45);
+      border-radius: 28px;
+      background: rgba(2,10,5,.58);
+      box-shadow: 0 0 60px rgba(170,255,61,.25), inset 0 0 35px rgba(255,255,255,.05);
+      backdrop-filter: blur(12px);
+      animation: coverIn 1.2s ease both;
+    }
+    .cover-kicker { color: var(--gold); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+    .cover-card h1 {
+      margin: 12px 0 8px;
+      font-family: Bangers, Impact, sans-serif;
+      font-size: clamp(3.6rem, 15vw, 7rem);
+      line-height: .9;
+      letter-spacing: .04em;
+      color: var(--lime);
+      text-shadow: 0 0 25px rgba(170,255,61,.55);
+    }
+    .cover-card p { font-size: 1.05rem; line-height: 1.6; }
+    .open-button {
+      margin-top: 18px;
+      border: 0;
+      border-radius: 999px;
+      padding: 17px 30px;
+      cursor: pointer;
+      color: #07120c;
+      background: linear-gradient(135deg, var(--lime), var(--gold));
+      font: 800 1rem Montserrat, sans-serif;
+      box-shadow: 0 12px 35px rgba(170,255,61,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .open-button:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 15px 45px rgba(170,255,61,.5); }
+
+    #invite {
+      position: relative;
+      min-height: 100vh;
+      isolation: isolate;
+      background:
+        linear-gradient(rgba(3,12,7,.72), rgba(3,12,7,.88)),
+        url('images/images.jpg') center / cover fixed;
+      opacity: 0;
+      transition: opacity 1.2s ease .25s;
+    }
+    #invite.visible { opacity: 1; }
+    #invite::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 20%, rgba(170,255,61,.16), transparent 40%), linear-gradient(180deg, transparent, #020805);
+    }
+
+    .particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .particle {
+      position: absolute;
+      top: -30px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      opacity: .8;
+      animation: fall linear infinite;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 70px 20px 55px;
+      text-align: center;
+    }
+    .hero-inner { width: min(760px, 100%); }
+    .eyebrow { color: var(--gold); font-weight: 800; letter-spacing: .28em; text-transform: uppercase; }
+    .hero h2 {
+      margin: 16px 0 8px;
+      font-family: Bangers, Impact, sans-serif;
+      font-size: clamp(4.4rem, 18vw, 10rem);
+      line-height: .82;
+      letter-spacing: .03em;
+      color: var(--lime);
+      text-shadow: 0 0 18px rgba(170,255,61,.5), 5px 7px 0 rgba(0,0,0,.5);
+    }
+    .subtitle { margin: 22px auto 32px; max-width: 600px; font-size: clamp(1.05rem, 4vw, 1.35rem); line-height: 1.7; }
+
+    .character {
+      position: absolute;
+      z-index: 2;
+      width: clamp(120px, 22vw, 310px);
+      filter: drop-shadow(0 0 18px rgba(170,255,61,.75));
+      pointer-events: none;
+      animation: float 4s ease-in-out infinite;
+    }
+    .character-left { left: -3vw; top: 12%; }
+    .character-right { right: -3vw; top: 42%; animation-delay: -2s; }
+    .character img { width: 100%; height: auto; display: block; }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(62px, 1fr));
+      gap: 10px;
+      width: min(650px, 100%);
+      margin: 0 auto;
+    }
+    .time-box {
+      padding: 18px 8px;
+      border: 1px solid rgba(170,255,61,.35);
+      border-radius: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 25px rgba(170,255,61,.08);
+    }
+    .time-box strong { display: block; color: var(--gold); font-size: clamp(1.7rem, 7vw, 3.2rem); }
+    .time-box span { font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+
+    .details {
+      position: relative;
+      z-index: 3;
+      width: min(1040px, calc(100% - 32px));
+      margin: -20px auto 0;
+      padding: 34px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 28px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 80px rgba(0,0,0,.45);
+    }
+    .details-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .detail { padding: 22px; border-radius: 18px; background: rgba(255,255,255,.055); }
+    .detail small { color: var(--lime); font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .detail p { margin: 8px 0 0; font-size: 1.05rem; line-height: 1.55; }
+
+    .actions {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 30px 20px 60px;
+    }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 220px;
+      padding: 18px 26px;
+      border: 1px solid rgba(170,255,61,.5);
+      border-radius: 999px;
+      color: var(--white);
+      background: rgba(9,25,13,.84);
+      text-decoration: none;
+      font-weight: 800;
+      box-shadow: 0 12px 35px rgba(0,0,0,.35);
+      transition: .25s ease;
+    }
+    .action.primary { color: #07120c; background: linear-gradient(135deg, var(--lime), var(--gold)); }
+    .action:hover { transform: translateY(-4px); box-shadow: 0 15px 45px rgba(170,255,61,.25); }
+
+    footer { position: relative; z-index: 3; padding: 0 20px 35px; text-align: center; color: rgba(255,255,255,.55); font-size: .85rem; }
+
+    @keyframes coverIn { from { opacity: 0; transform: translateY(30px) scale(.95); } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-18px) rotate(2deg); } }
+    @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+    @media (max-width: 700px) {
+      .character { width: 150px; opacity: .62; }
+      .character-left { left: -70px; top: 8%; }
+      .character-right { right: -75px; top: 53%; }
+      .hero { padding-top: 55px; }
+      .details { padding: 20px; }
+      .details-grid { grid-template-columns: 1fr; }
+      .action { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <section id="opening" aria-label="Capa do convite">
+    <div class="cover-card">
+      <div class="cover-kicker">Um convite épico</div>
+      <h1>MIGUEL<br>10 ANOS</h1>
+      <p>Você foi convidado para uma festa inesquecível.<br>Prepare-se para uma aventura!</p>
+      <button class="open-button" id="openInvite" type="button">TOQUE PARA ABRIR ✦</button>
+    </div>
+  </section>
+
+  <main id="invite">
+    <div class="particles" id="particles" aria-hidden="true"></div>
+
+    <!-- TROQUE personagem1.png pelo nome do arquivo PNG SEM FUNDO desejado. -->
+    <div class="character character-left" aria-hidden="true">
+      <img src="images/personagem1.png" alt="">
+    </div>
+    <!-- TROQUE personagem2.png pelo nome do arquivo PNG SEM FUNDO desejado. -->
+    <div class="character character-right" aria-hidden="true">
+      <img src="images/personagem2.png" alt="">
+    </div>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow">A aventura começa em</div>
+        <h2>MIGUEL<br>10 ANOS</h2>
+        <p class="subtitle">Prepare seu melhor poder! Você está oficialmente convidado para celebrar este dia especial comigo.</p>
+        <div class="countdown" aria-label="Contagem regressiva">
+          <div class="time-box"><strong id="days">00</strong><span>Dias</span></div>
+          <div class="time-box"><strong id="hours">00</strong><span>Horas</span></div>
+          <div class="time-box"><strong id="minutes">00</strong><span>Minutos</span></div>
+          <div class="time-box"><strong id="seconds">00</strong><span>Segundos</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="details" aria-label="Informações do evento">
+      <div class="details-grid">
+        <div class="detail"><small>Data</small><p>15 de Maio de 2027<br>Sábado</p></div>
+        <!-- HORÁRIO: altere o valor abaixo em 19:00 se necessário. -->
+        <div class="detail"><small>Horário</small><p>19h00</p></div>
+        <div class="detail"><small>Local</small><p>Rua Alfredo Battini, 482<br>Londrina - PR</p></div>
+      </div>
+    </section>
+
+    <nav class="actions" aria-label="Ações do convite">
+      <a class="action primary" id="whatsapp" href="https://wa.me/5543996834069?text=Ol%C3%A1%2C%20confirmo%20minha%20presen%C3%A7a%20no%20anivers%C3%A1rio%20de%2010%20anos%20do%20Miguel%20em%2015%2F05%2F2027%20%C3%A0s%2019h00!" target="_blank" rel="noopener noreferrer">Confirmar Presença</a>
+      <a class="action" id="maps" href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Alfredo%20Battini%2C%20482%2C%20Londrina%2C%20PR" target="_blank" rel="noopener noreferrer">Como Chegar (Mapa)</a>
+    </nav>
+    <footer>Com carinho, Miguel ✦ 10 anos</footer>
+  </main>
+
+  <script>
+    const opening = document.getElementById('opening');
+    const invite = document.getElementById('invite');
+    const openButton = document.getElementById('openInvite');
+
+    openButton.addEventListener('click', () => {
+      opening.classList.add('opened');
+      invite.classList.add('visible');
+      document.body.style.overflow = '';
+      setTimeout(() => opening.remove(), 1100);
+    });
+
+    // Countdown: altere esta data somente se o horário oficial mudar.
+    const eventDate = new Date('2027-05-15T19:00:00-03:00').getTime();
+    const countdownParts = ['days', 'hours', 'minutes', 'seconds'];
+
+    function updateCountdown() {
+      const remaining = Math.max(0, eventDate - Date.now());
+      const values = {
+        days: Math.floor(remaining / 86400000),
+        hours: Math.floor((remaining % 86400000) / 3600000),
+        minutes: Math.floor((remaining % 3600000) / 60000),
+        seconds: Math.floor((remaining % 60000) / 1000)
+      };
+      countdownParts.forEach(id => {
+        document.getElementById(id).textContent = String(values[id]).padStart(2, '0');
+      });
+      if (remaining === 0) document.querySelector('.eyebrow').textContent = 'É hoje!';
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const particles = document.getElementById('particles');
+    for (let i = 0; i < 28; i++) {
+      const particle = document.createElement('i');
+      particle.className = 'particle';
+      particle.style.left = `${Math.random() * 100}%`;
+      particle.style.animationDuration = `${5 + Math.random() * 8}s`;
+      particle.style.animationDelay = `${-Math.random() * 12}s`;
+      particle.style.opacity = `${0.25 + Math.random() * 0.65}`;
+      const size = 3 + Math.random() * 7;
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      particles.appendChild(particle);
+    }
+  </script>
+</body>
+</html>
